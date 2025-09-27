@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { jobService } from '../../services/jobService';
-import '../../styles/pages.css';
+import React, { useState, useEffect } from "react";
+import { jobService } from "../../services/jobService";
+import "../../styles/pages.css";
 
 const ManageJobs = () => {
   const [jobs, setJobs] = useState([]);
   const [filteredJobs, setFilteredJobs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [filter, setFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedJobs, setSelectedJobs] = useState([]);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ const ManageJobs = () => {
       const allJobs = await jobService.getAllJobsForAdmin();
       setJobs(allJobs);
     } catch (error) {
-      console.error('Error loading jobs:', error);
+      console.error("Error loading jobs:", error);
     } finally {
       setLoading(false);
     }
@@ -34,16 +34,17 @@ const ManageJobs = () => {
 
     // Apply search filter
     if (searchTerm) {
-      filtered = filtered.filter(job =>
-        job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        job.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        job.employerName.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(
+        (job) =>
+          job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          job.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          job.employerName.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
     // Apply status filter
-    if (filter !== 'all') {
-      filtered = filtered.filter(job => job.status === filter);
+    if (filter !== "all") {
+      filtered = filtered.filter((job) => job.status === filter);
     }
 
     setFilteredJobs(filtered);
@@ -52,70 +53,74 @@ const ManageJobs = () => {
   const handleStatusChange = async (jobId, newStatus) => {
     try {
       await jobService.updateJobStatus(jobId, newStatus);
-      setJobs(prev => 
-        prev.map(job => 
+      setJobs((prev) =>
+        prev.map((job) =>
           job.id === jobId ? { ...job, status: newStatus } : job
         )
       );
       alert(`Job status updated to ${newStatus}`);
     } catch (error) {
-      console.error('Error updating job status:', error);
-      alert('Failed to update job status');
+      console.error("Error updating job status:", error);
+      alert("Failed to update job status");
     }
   };
 
   const handleApproveJob = async (jobId) => {
     try {
       await jobService.approveJob(jobId);
-      setJobs(prev => 
-        prev.map(job => 
-          job.id === jobId ? { ...job, status: 'active', approved: true } : job
+      setJobs((prev) =>
+        prev.map((job) =>
+          job.id === jobId ? { ...job, status: "active", approved: true } : job
         )
       );
-      alert('Job approved successfully');
+      alert("Job approved successfully");
     } catch (error) {
-      console.error('Error approving job:', error);
-      alert('Failed to approve job');
+      console.error("Error approving job:", error);
+      alert("Failed to approve job");
     }
   };
 
   const handleRejectJob = async (jobId) => {
-    if (window.confirm('Are you sure you want to reject this job posting?')) {
+    if (window.confirm("Are you sure you want to reject this job posting?")) {
       try {
         await jobService.rejectJob(jobId);
-        setJobs(prev => 
-          prev.map(job => 
-            job.id === jobId ? { ...job, status: 'rejected' } : job
+        setJobs((prev) =>
+          prev.map((job) =>
+            job.id === jobId ? { ...job, status: "rejected" } : job
           )
         );
-        alert('Job rejected successfully');
+        alert("Job rejected successfully");
       } catch (error) {
-        console.error('Error rejecting job:', error);
-        alert('Failed to reject job');
+        console.error("Error rejecting job:", error);
+        alert("Failed to reject job");
       }
     }
   };
 
   const handleDeleteJob = async (jobId) => {
-    if (window.confirm('Are you sure you want to delete this job posting?')) {
+    if (window.confirm("Are you sure you want to delete this job posting?")) {
       try {
         await jobService.deleteJob(jobId);
-        setJobs(prev => prev.filter(job => job.id !== jobId));
-        alert('Job deleted successfully');
+        setJobs((prev) => prev.filter((job) => job.id !== jobId));
+        alert("Job deleted successfully");
       } catch (error) {
-        console.error('Error deleting job:', error);
-        alert('Failed to delete job');
+        console.error("Error deleting job:", error);
+        alert("Failed to delete job");
       }
     }
   };
 
   const handleBulkAction = async (action) => {
     if (selectedJobs.length === 0) {
-      alert('Please select jobs first');
+      alert("Please select jobs first");
       return;
     }
 
-    if (window.confirm(`Are you sure you want to ${action} ${selectedJobs.length} job(s)?`)) {
+    if (
+      window.confirm(
+        `Are you sure you want to ${action} ${selectedJobs.length} job(s)?`
+      )
+    ) {
       try {
         await jobService.bulkUpdateJobs(selectedJobs, action);
         setSelectedJobs([]);
@@ -129,9 +134,9 @@ const ManageJobs = () => {
   };
 
   const handleSelectJob = (jobId) => {
-    setSelectedJobs(prev => 
-      prev.includes(jobId) 
-        ? prev.filter(id => id !== jobId)
+    setSelectedJobs((prev) =>
+      prev.includes(jobId)
+        ? prev.filter((id) => id !== jobId)
         : [...prev, jobId]
     );
   };
@@ -140,24 +145,24 @@ const ManageJobs = () => {
     if (selectedJobs.length === filteredJobs.length) {
       setSelectedJobs([]);
     } else {
-      setSelectedJobs(filteredJobs.map(job => job.id));
+      setSelectedJobs(filteredJobs.map((job) => job.id));
     }
   };
 
   const getStatusColor = (status) => {
     switch (status.toLowerCase()) {
-      case 'active':
-        return 'status-active';
-      case 'paused':
-        return 'status-paused';
-      case 'closed':
-        return 'status-closed';
-      case 'pending':
-        return 'status-pending';
-      case 'rejected':
-        return 'status-rejected';
+      case "active":
+        return "status-active";
+      case "paused":
+        return "status-paused";
+      case "closed":
+        return "status-closed";
+      case "pending":
+        return "status-pending";
+      case "rejected":
+        return "status-rejected";
       default:
-        return 'status-default';
+        return "status-default";
     }
   };
 
@@ -183,43 +188,44 @@ const ManageJobs = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          
+
           <div className="filter-tabs">
-            <button 
-              className={`filter-tab ${filter === 'all' ? 'active' : ''}`}
-              onClick={() => setFilter('all')}
+            <button
+              className={`filter-tab ${filter === "all" ? "active" : ""}`}
+              onClick={() => setFilter("all")}
             >
               All ({jobs.length})
             </button>
-            <button 
-              className={`filter-tab ${filter === 'pending' ? 'active' : ''}`}
-              onClick={() => setFilter('pending')}
+            <button
+              className={`filter-tab ${filter === "pending" ? "active" : ""}`}
+              onClick={() => setFilter("pending")}
             >
-              Pending ({jobs.filter(job => job.status === 'pending').length})
+              Pending ({jobs.filter((job) => job.status === "pending").length})
             </button>
-            <button 
-              className={`filter-tab ${filter === 'active' ? 'active' : ''}`}
-              onClick={() => setFilter('active')}
+            <button
+              className={`filter-tab ${filter === "active" ? "active" : ""}`}
+              onClick={() => setFilter("active")}
             >
-              Active ({jobs.filter(job => job.status === 'active').length})
+              Active ({jobs.filter((job) => job.status === "active").length})
             </button>
-            <button 
-              className={`filter-tab ${filter === 'paused' ? 'active' : ''}`}
-              onClick={() => setFilter('paused')}
+            <button
+              className={`filter-tab ${filter === "paused" ? "active" : ""}`}
+              onClick={() => setFilter("paused")}
             >
-              Paused ({jobs.filter(job => job.status === 'paused').length})
+              Paused ({jobs.filter((job) => job.status === "paused").length})
             </button>
-            <button 
-              className={`filter-tab ${filter === 'closed' ? 'active' : ''}`}
-              onClick={() => setFilter('closed')}
+            <button
+              className={`filter-tab ${filter === "closed" ? "active" : ""}`}
+              onClick={() => setFilter("closed")}
             >
-              Closed ({jobs.filter(job => job.status === 'closed').length})
+              Closed ({jobs.filter((job) => job.status === "closed").length})
             </button>
-            <button 
-              className={`filter-tab ${filter === 'rejected' ? 'active' : ''}`}
-              onClick={() => setFilter('rejected')}
+            <button
+              className={`filter-tab ${filter === "rejected" ? "active" : ""}`}
+              onClick={() => setFilter("rejected")}
             >
-              Rejected ({jobs.filter(job => job.status === 'rejected').length})
+              Rejected ({jobs.filter((job) => job.status === "rejected").length}
+              )
             </button>
           </div>
         </div>
@@ -229,33 +235,33 @@ const ManageJobs = () => {
           <div className="bulk-actions">
             <span>{selectedJobs.length} job(s) selected</span>
             <div className="bulk-buttons">
-              <button 
+              <button
                 className="btn btn-outline btn-sm"
-                onClick={() => handleBulkAction('approve')}
+                onClick={() => handleBulkAction("approve")}
               >
                 Approve
               </button>
-              <button 
+              <button
                 className="btn btn-outline btn-sm"
-                onClick={() => handleBulkAction('reject')}
+                onClick={() => handleBulkAction("reject")}
               >
                 Reject
               </button>
-              <button 
+              <button
                 className="btn btn-outline btn-sm"
-                onClick={() => handleBulkAction('activate')}
+                onClick={() => handleBulkAction("activate")}
               >
                 Activate
               </button>
-              <button 
+              <button
                 className="btn btn-outline btn-sm"
-                onClick={() => handleBulkAction('pause')}
+                onClick={() => handleBulkAction("pause")}
               >
                 Pause
               </button>
-              <button 
+              <button
                 className="btn btn-danger btn-sm"
-                onClick={() => handleBulkAction('delete')}
+                onClick={() => handleBulkAction("delete")}
               >
                 Delete
               </button>
@@ -277,7 +283,10 @@ const ManageJobs = () => {
                   <th>
                     <input
                       type="checkbox"
-                      checked={selectedJobs.length === filteredJobs.length && filteredJobs.length > 0}
+                      checked={
+                        selectedJobs.length === filteredJobs.length &&
+                        filteredJobs.length > 0
+                      }
                       onChange={handleSelectAll}
                     />
                   </th>
@@ -290,7 +299,7 @@ const ManageJobs = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredJobs.map(job => (
+                {filteredJobs.map((job) => (
                   <tr key={job.id}>
                     <td>
                       <input
@@ -302,7 +311,9 @@ const ManageJobs = () => {
                     <td>
                       <div className="job-details">
                         <h4>{job.title}</h4>
-                        <p>{job.company} • {job.location}</p>
+                        <p>
+                          {job.company} • {job.location}
+                        </p>
                         <span className="job-type">{job.type}</span>
                         <span className="job-salary">{job.salary}</span>
                       </div>
@@ -322,8 +333,12 @@ const ManageJobs = () => {
                     <td>
                       <select
                         value={job.status}
-                        onChange={(e) => handleStatusChange(job.id, e.target.value)}
-                        className={`status-select ${getStatusColor(job.status)}`}
+                        onChange={(e) =>
+                          handleStatusChange(job.id, e.target.value)
+                        }
+                        className={`status-select ${getStatusColor(
+                          job.status
+                        )}`}
                       >
                         <option value="pending">Pending</option>
                         <option value="active">Active</option>
@@ -335,18 +350,16 @@ const ManageJobs = () => {
                     <td>{job.postedDate}</td>
                     <td>
                       <div className="action-buttons">
-                        <button className="btn btn-outline btn-sm">
-                          View
-                        </button>
-                        {job.status === 'pending' && (
+                        <button className="btn btn-outline btn-sm">View</button>
+                        {job.status === "pending" && (
                           <>
-                            <button 
+                            <button
                               className="btn btn-success btn-sm"
                               onClick={() => handleApproveJob(job.id)}
                             >
                               Approve
                             </button>
-                            <button 
+                            <button
                               className="btn btn-danger btn-sm"
                               onClick={() => handleRejectJob(job.id)}
                             >
@@ -354,7 +367,7 @@ const ManageJobs = () => {
                             </button>
                           </>
                         )}
-                        <button 
+                        <button
                           className="btn btn-danger btn-sm"
                           onClick={() => handleDeleteJob(job.id)}
                         >
@@ -379,13 +392,13 @@ const ManageJobs = () => {
             <div className="summary-card">
               <h3>Pending Review</h3>
               <span className="summary-number">
-                {jobs.filter(job => job.status === 'pending').length}
+                {jobs.filter((job) => job.status === "pending").length}
               </span>
             </div>
             <div className="summary-card">
               <h3>Active Jobs</h3>
               <span className="summary-number">
-                {jobs.filter(job => job.status === 'active').length}
+                {jobs.filter((job) => job.status === "active").length}
               </span>
             </div>
             <div className="summary-card">
