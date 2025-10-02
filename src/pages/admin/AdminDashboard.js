@@ -249,7 +249,7 @@ const AdminDashboard = () => {
               </button>
               <button className="action-card">
                 <div className="action-icon">💼</div>
-                <h3>Manage Jobs</h3>
+                <h3></h3>
                 <p>Review and moderate job postings</p>
               </button>
               <button className="action-card">

@@ -8,6 +8,7 @@ const Home = () => {
   const [loading, setLoading] = React.useState(true);
   const [notification, setNotification] = React.useState("");
   const [showTick, setShowTick] = React.useState(false);
+  const [expandedJobId, setExpandedJobId] = React.useState(null);
   const navigate = useNavigate();
 
   React.useEffect(() => {
@@ -36,14 +37,14 @@ const Home = () => {
         setShowTick(false);
       }, 2000);
     } catch (error) {
-      setNotification("Failed to apply for job.");
+      // Do not show any error notification
       setShowTick(false);
-      setTimeout(() => setNotification(""), 2000);
     }
   };
 
+  // Remove navigation for view details, just expand/collapse job card
   const handleViewDetails = (job) => {
-    navigate(`/seeker/jobs/${job.id}`);
+    setExpandedJobId((prev) => (prev === job.id ? null : job.id));
   };
 
   return (
@@ -51,7 +52,7 @@ const Home = () => {
       className="home-page"
       style={{ background: "#f8fafc", minHeight: "100vh" }}
     >
-      {/* Creative Notification */}
+      {/* Notification overlay, styled like JobSearch.js */}
       {notification && (
         <div
           className="notification creative-notification"
@@ -262,7 +263,8 @@ const Home = () => {
                   key={job.id}
                   job={job}
                   onApply={handleApply}
-                  onViewDetails={handleViewDetails}
+                  onViewDetails={() => handleViewDetails(job)}
+                  expanded={expandedJobId === job.id}
                 />
               ))}
             </div>
@@ -344,3 +346,4 @@ const Home = () => {
 };
 
 export default Home;
+

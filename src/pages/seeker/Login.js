@@ -5,8 +5,11 @@ import '../../styles/pages.css';
 const SeekerLogin = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
+    id : '',
     email: '',
-    password: ''
+    name: '',
+    password: '',
+    role: ''
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);

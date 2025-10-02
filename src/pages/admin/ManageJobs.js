@@ -350,7 +350,6 @@ const ManageJobs = () => {
                     <td>{job.postedDate}</td>
                     <td>
                       <div className="action-buttons">
-                        <button className="btn btn-outline btn-sm">View</button>
                         {job.status === "pending" && (
                           <>
                             <button

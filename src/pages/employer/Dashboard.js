@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { jobService, applicationService } from '../../services';
+import { useNavigate } from 'react-router-dom';
 import '../../styles/pages.css';
 
 const EmployerDashboard = () => {
@@ -12,6 +13,11 @@ const EmployerDashboard = () => {
   const [recentJobs, setRecentJobs] = useState([]);
   const [recentApplications, setRecentApplications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [editJobId, setEditJobId] = useState(null);
+  const [editJobData, setEditJobData] = useState({});
+  const [reviewAppId, setReviewAppId] = useState(null);
+  const [reviewAppStatus, setReviewAppStatus] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadDashboardData();
@@ -23,11 +29,9 @@ const EmployerDashboard = () => {
       const dashboardStats = await jobService.getDashboardStats();
       setStats(dashboardStats);
 
-      // Load recent jobs
       const jobs = await jobService.getEmployerJobs();
       setRecentJobs(jobs.slice(0, 5));
 
-      // Load recent applications
       const applications = await applicationService.getEmployerApplications();
       setRecentApplications(applications.slice(0, 5));
 
@@ -48,6 +52,81 @@ const EmployerDashboard = () => {
         return 'status-closed';
       default:
         return 'status-default';
+    }
+  };
+
+  const handleEditClick = (job) => {
+    setEditJobId(job.id);
+    setEditJobData({
+      title: job.title,
+      company: job.company,
+    });
+  };
+
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+    setEditJobData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleEditSave = async (jobId) => {
+    try {
+      await jobService.updateJob(jobId, editJobData);
+      setRecentJobs(prev =>
+        prev.map(job =>
+          job.id === jobId ? { ...job, ...editJobData } : job
+        )
+      );
+      setEditJobId(null);
+      setEditJobData({});
+    } catch (error) {
+      console.error('Error updating job:', error);
+    }
+  };
+
+  const handleEditCancel = () => {
+    setEditJobId(null);
+    setEditJobData({});
+  };
+
+  const handleReviewClick = (application) => {
+    setReviewAppId(application.id);
+    setReviewAppStatus(application.status);
+  };
+
+  const handleStatusChange = async (applicationId, newStatus) => {
+    try {
+      await applicationService.updateApplicationStatus(applicationId, newStatus);
+      setRecentApplications(prev =>
+        prev.map(app =>
+          app.id === applicationId ? { ...app, status: newStatus } : app
+        )
+      );
+      setReviewAppId(null);
+      setReviewAppStatus("");
+    } catch (error) {
+      console.error('Error updating application status:', error);
+    }
+  };
+
+  const handleReviewCancel = () => {
+    setReviewAppId(null);
+    setReviewAppStatus("");
+  };
+
+  // Add delete logic for recent jobs
+  const handleDeleteJob = async (jobId) => {
+    if (window.confirm('Are you sure you want to delete this job posting?')) {
+      try {
+        await jobService.deleteJob(jobId);
+        setRecentJobs(prev => prev.filter(job => job.id !== jobId));
+        // Optionally, show a notification here if you want
+      } catch (error) {
+        console.error('Error deleting job:', error);
+        // Optionally, show an error notification here
+      }
     }
   };
 
@@ -96,7 +175,6 @@ const EmployerDashboard = () => {
         </div>
 
         <div className="dashboard-content">
-          {/* Recent Jobs */}
           <div className="dashboard-section">
             <div className="section-header">
               <h2>Recent Job Postings</h2>
@@ -118,8 +196,29 @@ const EmployerDashboard = () => {
                     <tr key={job.id}>
                       <td>
                         <div className="job-title-cell">
-                          <h4>{job.title}</h4>
-                          <p>{job.company}</p>
+                          {editJobId === job.id ? (
+                            <>
+                              <input
+                                type="text"
+                                name="title"
+                                value={editJobData.title}
+                                onChange={handleEditChange}
+                                style={{ marginBottom: 4, width: "100%" }}
+                              />
+                              <input
+                                type="text"
+                                name="company"
+                                value={editJobData.company}
+                                onChange={handleEditChange}
+                                style={{ marginBottom: 4, width: "100%" }}
+                              />
+                            </>
+                          ) : (
+                            <>
+                              <h4>{job.title}</h4>
+                              <p>{job.company}</p>
+                            </>
+                          )}
                         </div>
                       </td>
                       <td>
@@ -133,8 +232,37 @@ const EmployerDashboard = () => {
                       <td>{job.postedDate}</td>
                       <td>
                         <div className="action-buttons">
-                          <button className="btn btn-outline btn-sm">View</button>
-                          <button className="btn btn-outline btn-sm">Edit</button>
+                          {editJobId === job.id ? (
+                            <>
+                              <button
+                                className="btn btn-primary btn-sm"
+                                onClick={() => handleEditSave(job.id)}
+                              >
+                                Save
+                              </button>
+                              <button
+                                className="btn btn-outline btn-sm"
+                                onClick={handleEditCancel}
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button
+                                className="btn btn-outline btn-sm"
+                                onClick={() => handleEditClick(job)}
+                              >
+                                Edit
+                              </button>
+                              <button
+                                className="btn btn-danger btn-sm"
+                                onClick={() => handleDeleteJob(job.id)}
+                              >
+                                Delete
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -170,8 +298,44 @@ const EmployerDashboard = () => {
                     </span>
                   </div>
                   <div className="application-actions">
-                    <button className="btn btn-primary btn-sm">Review</button>
-                    <button className="btn btn-outline btn-sm">Contact</button>
+                    {reviewAppId === application.id ? (
+                      <>
+                        <div style={{ marginBottom: 8 }}>
+                          <label style={{ marginRight: 8 }}>Status:</label>
+                          <select
+                            value={reviewAppStatus}
+                            onChange={e => setReviewAppStatus(e.target.value)}
+                          >
+                            <option value="pending">Pending</option>
+                            <option value="accepted">Accepted</option>
+                            <option value="rejected">Rejected</option>
+                          </select>
+                        </div>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          onClick={() => handleStatusChange(application.id, reviewAppStatus)}
+                        >
+                          Save
+                        </button>
+                        <button
+                          className="btn btn-outline btn-sm"
+                          onClick={handleReviewCancel}
+                          style={{ marginLeft: 8 }}
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          className="btn btn-primary btn-sm"
+                          onClick={() => handleReviewClick(application)}
+                        >
+                          Review
+                        </button>
+                        <button className="btn btn-outline btn-sm">Contact</button>
+                      </>
+                    )}
                   </div>
                 </div>
               ))}
@@ -182,17 +346,26 @@ const EmployerDashboard = () => {
           <div className="dashboard-section">
             <h2>Quick Actions</h2>
             <div className="quick-actions">
-              <button className="action-card">
+              <button
+                className="action-card"
+                onClick={() => navigate('/employer/post-job')}
+              >
                 <div className="action-icon">➕</div>
                 <h3>Post New Job</h3>
                 <p>Create a new job posting</p>
               </button>
-              <button className="action-card">
+              <button
+                className="action-card"
+                onClick={() => navigate('/employer/manage-jobs')}
+              >
                 <div className="action-icon">👥</div>
                 <h3>Manage Applications</h3>
                 <p>Review and manage applications</p>
               </button>
-              <button className="action-card">
+              <button
+                className="action-card"
+                onClick={() => navigate('/employer/reports')}
+              >
                 <div className="action-icon">📊</div>
                 <h3>View Analytics</h3>
                 <p>Track your job performance</p>

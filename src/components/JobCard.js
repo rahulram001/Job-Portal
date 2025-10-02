@@ -1,7 +1,7 @@
 import React from 'react';
 import '../styles/components.css';
 
-const JobCard = ({ job, onApply, onViewDetails }) => {
+const JobCard = ({ job, onApply, onViewDetails, expanded }) => {
   const {
     id,
     title,
@@ -32,21 +32,32 @@ const JobCard = ({ job, onApply, onViewDetails }) => {
         </div>
         
         <p className="job-description">
-          {description.length > 150 
-            ? `${description.substring(0, 150)}...` 
-            : description
+          {expanded
+            ? job.description
+            : (job.description.length > 150 
+                ? `${job.description.substring(0, 150)}...` 
+                : job.description)
           }
         </p>
         
         <div className="job-requirements">
           <h5>Requirements:</h5>
           <ul>
-            {requirements.slice(0, 3).map((req, index) => (
-              <li key={index}>{req}</li>
-            ))}
-            {requirements.length > 3 && (
-              <li>+{requirements.length - 3} more...</li>
-            )}
+            {expanded
+              ? job.requirements.map((req, index) => (
+                  <li key={index}>{req}</li>
+                ))
+              : (
+                <>
+                  {job.requirements.slice(0, 3).map((req, index) => (
+                    <li key={index}>{req}</li>
+                  ))}
+                  {job.requirements.length > 3 && (
+                    <li>+{job.requirements.length - 3} more...</li>
+                  )}
+                </>
+              )
+            }
           </ul>
         </div>
         
@@ -58,9 +69,9 @@ const JobCard = ({ job, onApply, onViewDetails }) => {
       <div className="job-card-footer">
         <button 
           className="btn btn-outline"
-          onClick={() => onViewDetails(job)}
+          onClick={onViewDetails}
         >
-          View Details
+          {expanded ? "Hide Details" : "View Details"}
         </button>
         <button 
           className="btn btn-primary"

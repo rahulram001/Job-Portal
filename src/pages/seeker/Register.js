@@ -20,13 +20,11 @@ const SeekerRegister = () => {
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, files } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [name]: name === 'resume' ? files[0] : value
     }));
-    
-    // Clear error when user starts typing
     if (errors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -40,30 +38,44 @@ const SeekerRegister = () => {
 
     if (!formData.firstName.trim()) {
       newErrors.firstName = 'First name is required';
-    }
-
+    } 
     if (!formData.lastName.trim()) {
       newErrors.lastName = 'Last name is required';
-    }
-
+    } 
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = 'Email is invalid';
-    }
-
+    } 
     if (!formData.password) {
       newErrors.password = 'Password is required';
     } else if (formData.password.length < 6) {
       newErrors.password = 'Password must be at least 6 characters';
-    }
-
+    } 
     if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match';
-    }
-
+    } 
     if (!formData.phone.trim()) {
       newErrors.phone = 'Phone number is required';
+    } else if (!/^[0-9]{7,15}$/.test(formData.phone.trim())) {
+      newErrors.phone = 'Phone number is invalid';
+    } 
+    if (!formData.location.trim()) {
+      newErrors.location = 'Location is required';
+    } 
+    if (!formData.experience) {
+      newErrors.experience = 'Experience level is required';
+    } 
+    if (!formData.skills.trim()) {
+      newErrors.skills = 'Skills are required';
+    } 
+    if (!formData.resume) {
+      newErrors.resume = 'Resume is required';
+    } else if (
+      formData.resume &&
+      formData.resume.size > 2 * 1024 * 1024
+    ) {
+      newErrors.resume = 'Resume file size must be less than 2MB';
     }
 
     setErrors(newErrors);
@@ -193,25 +205,28 @@ const SeekerRegister = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="location">Location</label>
+              <label htmlFor="location">Location *</label>
               <input
                 type="text"
                 id="location"
                 name="location"
                 value={formData.location}
                 onChange={handleChange}
+                className={errors.location ? 'error' : ''}
                 placeholder="City, State"
               />
+              {errors.location && <span className="error-message">{errors.location}</span>}
             </div>
           </div>
 
           <div className="form-group">
-            <label htmlFor="experience">Experience Level</label>
+            <label htmlFor="experience">Experience Level *</label>
             <select
               id="experience"
               name="experience"
               value={formData.experience}
               onChange={handleChange}
+              className={errors.experience ? 'error' : ''}
             >
               <option value="">Select experience level</option>
               <option value="entry">Entry Level (0-2 years)</option>
@@ -219,18 +234,34 @@ const SeekerRegister = () => {
               <option value="senior">Senior Level (6-10 years)</option>
               <option value="executive">Executive (10+ years)</option>
             </select>
+            {errors.experience && <span className="error-message">{errors.experience}</span>}
           </div>
 
           <div className="form-group">
-            <label htmlFor="skills">Skills</label>
+            <label htmlFor="skills">Skills *</label>
             <textarea
               id="skills"
               name="skills"
               value={formData.skills}
               onChange={handleChange}
+              className={errors.skills ? 'error' : ''}
               placeholder="List your key skills (comma separated)"
               rows="3"
             />
+            {errors.skills && <span className="error-message">{errors.skills}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="resume">Resume (PDF, max 2MB) *</label>
+            <input
+              type="file"
+              id="resume"
+              name="resume"
+              accept=".pdf"
+              onChange={handleChange}
+              className={errors.resume ? 'error' : ''}
+            />
+            {errors.resume && <span className="error-message">{errors.resume}</span>}
           </div>
 
           <button 
@@ -246,6 +277,20 @@ const SeekerRegister = () => {
           <p>Already have an account? <Link to="/seeker/login">Sign in here</Link></p>
         </div>
       </div>
+      <style>
+        {`
+        .error {
+          border: 1.5px solid #e53935 !important;
+          background: #fff6f6 !important;
+        }
+        .error-message {
+          color: #e53935;
+          font-size: 0.95em;
+          margin-top: 2px;
+          display: block;
+        }
+        `}
+      </style>
     </div>
   );
 };

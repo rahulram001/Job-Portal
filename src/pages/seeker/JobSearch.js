@@ -15,6 +15,9 @@ const JobSearch = () => {
     salary: ''
   });
   const [sortBy, setSortBy] = useState('relevance');
+  const [notification, setNotification] = useState("");
+  const [showTick, setShowTick] = useState(false);
+  const [expandedJobId, setExpandedJobId] = useState(null);
 
   useEffect(() => {
     loadJobs();
@@ -115,14 +118,16 @@ const JobSearch = () => {
   };
 
   const handleApply = (job) => {
-    console.log('Applying to job:', job.title);
-    // Handle job application logic
-    alert(`Application submitted for ${job.title} at ${job.company}`);
+    setNotification(`You have applied to "${job.title}" at ${job.company}`);
+    setShowTick(true);
+    setTimeout(() => {
+      setNotification("");
+      setShowTick(false);
+    }, 2000);
   };
 
   const handleViewDetails = (job) => {
-    console.log('Viewing job details:', job.title);
-    // Navigate to job details page
+    setExpandedJobId(prev => (prev === job.id ? null : job.id));
   };
 
   if (loading) {
@@ -131,6 +136,45 @@ const JobSearch = () => {
 
   return (
     <div className="job-search-page">
+      {/* Notification overlay, styled like Home.js */}
+      {notification && (
+        <div
+          className="notification creative-notification"
+          style={{
+            position: "fixed",
+            top: 30,
+            left: "50%",
+            transform: "translateX(-50%)",
+            background: "#fff",
+            color: "#43a047",
+            boxShadow: "0 2px 12px rgba(67,160,71,0.15)",
+            borderRadius: 12,
+            padding: "16px 32px",
+            fontWeight: 600,
+            fontSize: 18,
+            display: "flex",
+            alignItems: "center",
+            zIndex: 1000,
+            transition: "all 0.3s",
+          }}
+        >
+          {showTick && (
+            <span className="tick-icon" style={{ marginRight: 12 }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="#43a047">
+                <circle cx="12" cy="12" r="12" fill="#e0ffe0" />
+                <path
+                  d="M7 13l3 3 7-7"
+                  stroke="#43a047"
+                  strokeWidth="2.5"
+                  fill="none"
+                />
+              </svg>
+            </span>
+          )}
+          {notification}
+        </div>
+      )}
+
       <div className="container">
         <div className="page-header">
           <h1>Find Your Next Job</h1>
@@ -263,7 +307,8 @@ const JobSearch = () => {
                     key={job.id}
                     job={job}
                     onApply={handleApply}
-                    onViewDetails={handleViewDetails}
+                    onViewDetails={() => handleViewDetails(job)}
+                    expanded={expandedJobId === job.id}
                   />
                 ))}
               </div>

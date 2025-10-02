@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { jobService } from '../../services/jobService';
 import '../../styles/pages.css';
 
@@ -9,6 +9,9 @@ const ManageJobs = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [editJobId, setEditJobId] = useState(null);
+  const [editJobData, setEditJobData] = useState({});
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadJobs();
@@ -56,10 +59,10 @@ const ManageJobs = () => {
           job.id === jobId ? { ...job, status: newStatus } : job
         )
       );
-      alert(`Job status updated to ${newStatus}`);
+      // Optionally, show a notification here if you want
     } catch (error) {
       console.error('Error updating job status:', error);
-      alert('Failed to update job status');
+      // Optionally, show an error notification here
     }
   };
 
@@ -68,12 +71,51 @@ const ManageJobs = () => {
       try {
         await jobService.deleteJob(jobId);
         setJobs(prev => prev.filter(job => job.id !== jobId));
-        alert('Job deleted successfully');
+        // Optionally, show a notification here if you want
       } catch (error) {
         console.error('Error deleting job:', error);
-        alert('Failed to delete job');
+        // Optionally, show an error notification here
       }
     }
+  };
+
+  const handleEditClick = (job) => {
+    setEditJobId(job.id);
+    setEditJobData({
+      title: job.title,
+      company: job.company,
+      location: job.location,
+      type: job.type,
+    });
+  };
+
+  const handleEditChange = (e) => {
+    const { name, value } = e.target;
+    setEditJobData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleEditSave = async (jobId) => {
+    try {
+      await jobService.updateJob(jobId, editJobData);
+      setJobs(prev =>
+        prev.map(job =>
+          job.id === jobId ? { ...job, ...editJobData } : job
+        )
+      );
+      setEditJobId(null);
+      setEditJobData({});
+    } catch (error) {
+      console.error('Error updating job:', error);
+      // Optionally, show an error notification here
+    }
+  };
+
+  const handleEditCancel = () => {
+    setEditJobId(null);
+    setEditJobData({});
   };
 
   const getStatusColor = (status) => {
@@ -178,9 +220,48 @@ const ManageJobs = () => {
                   <tr key={job.id}>
                     <td>
                       <div className="job-title-cell">
-                        <h4>{job.title}</h4>
-                        <p>{job.company} • {job.location}</p>
-                        <span className="job-type">{job.type}</span>
+                        {editJobId === job.id ? (
+                          <>
+                            <input
+                              type="text"
+                              name="title"
+                              value={editJobData.title}
+                              onChange={handleEditChange}
+                              style={{ marginBottom: 4, width: "100%" }}
+                            />
+                            <input
+                              type="text"
+                              name="company"
+                              value={editJobData.company}
+                              onChange={handleEditChange}
+                              style={{ marginBottom: 4, width: "100%" }}
+                            />
+                            <input
+                              type="text"
+                              name="location"
+                              value={editJobData.location}
+                              onChange={handleEditChange}
+                              style={{ marginBottom: 4, width: "100%" }}
+                            />
+                            <select
+                              name="type"
+                              value={editJobData.type}
+                              onChange={handleEditChange}
+                              style={{ width: "100%" }}
+                            >
+                              <option value="full-time">Full Time</option>
+                              <option value="part-time">Part Time</option>
+                              <option value="contract">Contract</option>
+                              <option value="internship">Internship</option>
+                            </select>
+                          </>
+                        ) : (
+                          <>
+                            <h4>{job.title}</h4>
+                            <p>{job.company} • {job.location}</p>
+                            <span className="job-type">{job.type}</span>
+                          </>
+                        )}
                       </div>
                     </td>
                     <td>
@@ -194,6 +275,7 @@ const ManageJobs = () => {
                         value={job.status}
                         onChange={(e) => handleStatusChange(job.id, e.target.value)}
                         className={`status-select ${getStatusColor(job.status)}`}
+                        disabled={editJobId === job.id}
                       >
                         <option value="active">Active</option>
                         <option value="paused">Paused</option>
@@ -203,24 +285,38 @@ const ManageJobs = () => {
                     <td>{job.postedDate}</td>
                     <td>
                       <div className="action-buttons">
-                        <Link 
-                          to={`/employer/jobs/${job.id}`} 
-                          className="btn btn-outline btn-sm"
-                        >
-                          View
-                        </Link>
-                        <Link 
-                          to={`/employer/jobs/${job.id}/edit`} 
-                          className="btn btn-outline btn-sm"
-                        >
-                          Edit
-                        </Link>
-                        <button 
-                          className="btn btn-danger btn-sm"
-                          onClick={() => handleDeleteJob(job.id)}
-                        >
-                          Delete
-                        </button>
+                        {editJobId === job.id ? (
+                          <>
+                            <button
+                              className="btn btn-primary btn-sm"
+                              onClick={() => handleEditSave(job.id)}
+                            >
+                              Save
+                            </button>
+                            <button
+                              className="btn btn-outline btn-sm"
+                              onClick={handleEditCancel}
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            
+                            <button
+                              className="btn btn-outline btn-sm"
+                              onClick={() => handleEditClick(job)}
+                            >
+                              Edit
+                            </button>
+                            <button 
+                              className="btn btn-danger btn-sm"
+                              onClick={() => handleDeleteJob(job.id)}
+                            >
+                              Delete
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
