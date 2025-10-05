@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { userService } from '../../services/userService';
+import axios from 'axios'; // Use axios directly for admin API
 import '../../styles/pages.css';
 
 const ManageUsers = () => {
@@ -20,10 +20,16 @@ const ManageUsers = () => {
 
   const loadUsers = async () => {
     try {
-      const allUsers = await userService.getAllUsers();
-      setUsers(allUsers);
+      // Use the correct admin API endpoint for all registered users
+      const response = await axios.get('http://localhost:8082/api/admin/users');
+      setUsers(response.data);
     } catch (error) {
-      console.error('Error loading users:', error);
+      if (error.message === 'Network Error') {
+        alert('Network Error: Backend server is not reachable. Please check if http://localhost:8082 is running.');
+      } else {
+        console.error('Error loading users:', error);
+        alert('Failed to load users from backend.');
+      }
     } finally {
       setLoading(false);
     }
@@ -143,6 +149,7 @@ const ManageUsers = () => {
   };
 
   const getRoleColor = (role) => {
+    if (!role) return 'role-default';
     switch (role.toLowerCase()) {
       case 'admin':
         return 'role-admin';
@@ -278,6 +285,12 @@ const ManageUsers = () => {
                           <h4>{user.name}</h4>
                           <p>{user.email}</p>
                           {user.phone && <p>{user.phone}</p>}
+                          {user.location && <p>Location: {user.location}</p>}
+                          {user.experience && <p>Experience: {user.experience}</p>}
+                          {user.skills && <p>Skills: {user.skills}</p>}
+                          {user.resume && <p>
+                            Resume: <a href={user.resume} target="_blank" rel="noopener noreferrer">View</a>
+                          </p>}
                         </div>
                       </div>
                     </td>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../../styles/pages.css';
+import { userService } from '../../services/userService'; // Add this import
 
 const SeekerLogin = () => {
   const navigate = useNavigate();
@@ -8,8 +9,8 @@ const SeekerLogin = () => {
     id : '',
     email: '',
     name: '',
-    password: '',
-    role: ''
+    password: ''
+    // role: '' // Remove role
   });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -57,12 +58,19 @@ const SeekerLogin = () => {
     setLoading(true);
     
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      console.log('Login data:', formData);
+      const data = await userService.login(formData);
+      // Save user to localStorage
+      if (data && data.user) {
+        localStorage.setItem('user', JSON.stringify(data.user));
+        // Redirect to seeker profile/dashboard
+        navigate('/seeker/profile');
+      }
+      // Optionally store token/user info if returned
+      if (data && data.token) {
+        localStorage.setItem('authToken', data.token);
+      }
+
       alert('Login successful!');
-      navigate('/seeker/profile');
     } catch (error) {
       console.error('Login error:', error);
       alert('Login failed. Please check your credentials.');
@@ -136,3 +144,4 @@ const SeekerLogin = () => {
 };
 
 export default SeekerLogin;
+     

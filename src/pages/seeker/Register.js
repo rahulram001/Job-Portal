@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../../styles/pages.css';
+import { userService } from '../../services/userService'; // Adjust the import based on your project structure
 
 const SeekerRegister = () => {
   const navigate = useNavigate();
@@ -92,10 +93,9 @@ const SeekerRegister = () => {
     setLoading(true);
     
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      console.log('Registration data:', formData);
+      // Call the actual registration API
+      await userService.register(formData);
+
       alert('Registration successful! Please login to continue.');
       navigate('/seeker/login');
     } catch (error) {

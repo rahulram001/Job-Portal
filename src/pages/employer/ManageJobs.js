@@ -23,8 +23,9 @@ const ManageJobs = () => {
 
   const loadJobs = async () => {
     try {
-      const employerJobs = await jobService.getEmployerJobs();
-      setJobs(employerJobs);
+      // Fetch all jobs from backend
+      const allJobs = await jobService.getAllJobs();
+      setJobs(allJobs);
     } catch (error) {
       console.error('Error loading jobs:', error);
     } finally {
@@ -119,6 +120,7 @@ const ManageJobs = () => {
   };
 
   const getStatusColor = (status) => {
+    if (!status) return 'status-default';
     switch (status.toLowerCase()) {
       case 'active':
         return 'status-active';

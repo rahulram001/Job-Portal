@@ -4,6 +4,7 @@ import { userService } from '../../services/userService';
 import '../../styles/pages.css';
 
 const SeekerProfile = () => {
+  // Make sure to add all registration fields here and in the backend response
   const [profile, setProfile] = useState({
     firstName: '',
     lastName: '',
@@ -11,10 +12,14 @@ const SeekerProfile = () => {
     phone: '',
     location: '',
     experience: '',
-    skills: [],
+    skills: '',
     education: '',
     summary: '',
-    resume: null
+    resume: null,
+    // Add all registration fields here, e.g.:
+    // dob: '',
+    // gender: '',
+    // etc.
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -26,10 +31,47 @@ const SeekerProfile = () => {
 
   const loadProfile = async () => {
     try {
-      const userProfile = await userService.getProfile();
-      setProfile(userProfile);
+      const user = JSON.parse(localStorage.getItem('user'));
+      const userId = user?.id;
+      if (!userId) {
+        alert('User not logged in');
+        return;
+      }
+      const userProfile = await userService.getProfile(userId);
+
+      // Split name into firstName and lastName (if needed)
+      let firstName = '';
+      let lastName = '';
+      if (userProfile.name) {
+        const nameParts = userProfile.name.split(' ');
+        firstName = nameParts[0];
+        lastName = nameParts.slice(1).join(' ');
+      }
+
+      setProfile({
+        firstName,
+        lastName,
+        email: userProfile.email || '',
+        phone: userProfile.phone || '',
+        location: userProfile.location || '',
+        experience: userProfile.experience || '',
+        skills: userProfile.skills || '',
+        education: userProfile.education || '',
+        summary: userProfile.summary || '',
+        resume: userProfile.resume || null,
+        // Map all registration fields from backend response here, e.g.:
+        // dob: userProfile.dob || '',
+        // gender: userProfile.gender || '',
+        // etc.
+      });
     } catch (error) {
       console.error('Error loading profile:', error);
+      // Show backend error message if available
+      if (error.response && error.response.data && error.response.data.error) {
+        alert('Failed to load profile: ' + error.response.data.error);
+      } else {
+        alert('Failed to load profile. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -44,10 +86,9 @@ const SeekerProfile = () => {
   };
 
   const handleSkillsChange = (e) => {
-    const skills = e.target.value.split(',').map(skill => skill.trim()).filter(skill => skill);
     setProfile(prev => ({
       ...prev,
-      skills
+      skills: e.target.value
     }));
   };
 
@@ -68,7 +109,15 @@ const SeekerProfile = () => {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await userService.updateProfile(profile);
+      // Save changes for the logged-in user
+      const user = JSON.parse(localStorage.getItem('user'));
+      const userId = user?.id;
+      if (!userId) {
+        alert('User not logged in');
+        setSaving(false);
+        return;
+      }
+      await userService.updateProfile(userId, profile);
       alert('Profile updated successfully!');
     } catch (error) {
       console.error('Error updating profile:', error);
@@ -180,6 +229,7 @@ const SeekerProfile = () => {
                       placeholder="City, State, Country"
                     />
                   </div>
+                  {/* Render any additional registration fields here if needed */}
                 </form>
               </div>
             )}
@@ -209,7 +259,7 @@ const SeekerProfile = () => {
                     <textarea
                       id="skills"
                       name="skills"
-                      value={profile.skills.join(', ')}
+                      value={profile.skills}
                       onChange={handleSkillsChange}
                       placeholder="List your key skills (comma separated)"
                       rows="4"
@@ -240,6 +290,7 @@ const SeekerProfile = () => {
                       rows="5"
                     />
                   </div>
+                  {/* Render any additional registration fields here if needed */}
                 </form>
               </div>
             )}

@@ -3,21 +3,36 @@
 // 2. Any data that is shared across multiple components/pages
 // 3. Async data fetching (API calls) via Redux Thunk or Redux Toolkit
 
-import { configureStore } from '@reduxjs/toolkit';
-// import your slices here
-// import applicationsReducer from './features/applications/applicationsSlice';
-// import jobsReducer from './features/jobs/jobsSlice';
-// import userReducer from './features/user/userSlice';
-// import notificationReducer from './features/notification/notificationSlice';
+import { configureStore, createSlice } from '@reduxjs/toolkit';
 
-const store = configureStore({
-  reducer: {
-    // applications: applicationsReducer,
-    // jobs: jobsReducer,
-    // user: userReducer,
-    // notification: notificationReducer,
-    // ...add more slices as needed
-  }
+// Simple user slice for authentication/session
+const userSlice = createSlice({
+  name: 'user',
+  initialState: {
+    user: JSON.parse(localStorage.getItem('user')) || null,
+  },
+  reducers: {
+    setUser(state, action) {
+      state.user = action.payload;
+      if (action.payload) {
+        localStorage.setItem('user', JSON.stringify(action.payload));
+      } else {
+        localStorage.removeItem('user');
+      }
+    },
+    logout(state) {
+      state.user = null;
+      localStorage.removeItem('user');
+    },
+  },
 });
 
+export const { setUser, logout } = userSlice.actions;
+
+export const store = configureStore({
+  reducer: {
+    user: userSlice.reducer,
+    // add more slices here if needed
+  },
+});
 export default store;

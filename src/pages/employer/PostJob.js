@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { jobService } from '../../services/jobService';
+import { jobService } from '../../services/jobService'; // Direct backend API call
 import '../../styles/pages.css';
 
 const PostJob = () => {
@@ -85,21 +85,20 @@ const PostJob = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
+
+    // Fix: send requirements and skills as strings, not arrays
+    const jobData = {
+      ...formData,
+      skills: typeof formData.skills === 'string' ? formData.skills : formData.skills.join(','),
+      requirements: typeof formData.requirements === 'string' ? formData.requirements : formData.requirements.join('\n')
+    };
 
     setLoading(true);
-    
     try {
-      const jobData = {
-        ...formData,
-        skills: formData.skills.split(',').map(skill => skill.trim()).filter(skill => skill),
-        requirements: formData.requirements.split('\n').filter(req => req.trim())
-      };
-
-      await jobService.createJob(jobData);
+      console.log('Posting job data:', jobData); // Debug: log job data before API call
+      const response = await jobService.createJob(jobData); // Direct backend call
+      console.log('Backend response:', response);
       alert('Job posted successfully!');
       navigate('/employer/manage-jobs');
     } catch (error) {
@@ -331,3 +330,4 @@ const PostJob = () => {
 };
 
 export default PostJob;
+

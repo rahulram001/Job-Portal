@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { userService, jobService, applicationService } from '../../services';
+import { userService, jobService, applicationService } from '../../services/applicationService';
 import '../../styles/pages.css';
 
 const Reports = () => {

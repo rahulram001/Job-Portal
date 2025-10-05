@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import JobCard from "../components/JobCard";
-import { jobService } from "../services/jobService";
+import { jobService } from "../services/jobService"; // Direct backend API call
 import "../styles/pages.css";
 const Home = () => {
   const [featuredJobs, setFeaturedJobs] = React.useState([]);
@@ -14,7 +14,16 @@ const Home = () => {
   React.useEffect(() => {
     const loadFeaturedJobs = async () => {
       try {
-        const jobs = await jobService.getFeaturedJobs();
+        let jobs = await jobService.getFeaturedJobs();
+        // Ensure requirements is always an array for JobCard
+        jobs = jobs.map((job) => ({
+          ...job,
+          requirements: Array.isArray(job.requirements)
+            ? job.requirements
+            : typeof job.requirements === "string"
+            ? job.requirements.split("\n").map((r) => r.trim()).filter((r) => r)
+            : [],
+        }));
         setFeaturedJobs(jobs);
       } catch (error) {
         console.error("Error loading featured jobs:", error);

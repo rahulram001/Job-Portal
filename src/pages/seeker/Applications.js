@@ -13,10 +13,26 @@ const Applications = () => {
 
   const loadApplications = async () => {
     try {
+      // Load applications from backend API
+      const user = JSON.parse(localStorage.getItem('user'));
+      const userId = user?.id;
+      if (!userId) {
+        alert('User not logged in');
+        setLoading(false);
+        return;
+      }
       const userApplications = await applicationService.getUserApplications();
-      setApplications(userApplications);
+      // Remove duplicate applications for the same jobId (keep the latest by id)
+      const uniqueMap = {};
+      userApplications.forEach(app => {
+        if (!uniqueMap[app.jobId] || app.id > uniqueMap[app.jobId].id) {
+          uniqueMap[app.jobId] = app;
+        }
+      });
+      setApplications(Object.values(uniqueMap));
     } catch (error) {
       console.error('Error loading applications:', error);
+      alert('Failed to load applications from backend.');
     } finally {
       setLoading(false);
     }

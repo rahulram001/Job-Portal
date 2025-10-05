@@ -1,5 +1,6 @@
 import React from 'react';
 import '../styles/components.css';
+import { applicationService } from '../services/applicationService'; // Add this import
 
 const JobCard = ({ job, onApply, onViewDetails, expanded }) => {
   const {
@@ -13,6 +14,33 @@ const JobCard = ({ job, onApply, onViewDetails, expanded }) => {
     description,
     requirements
   } = job;
+
+  // Defensive: ensure requirements is always an array
+  const requirementsArray = Array.isArray(requirements)
+    ? requirements
+    : (typeof requirements === 'string'
+        ? requirements.split('\n').map(r => r.trim()).filter(r => r)
+        : []);
+
+  const handleApply = async () => {
+    try {
+      // Get logged-in user from localStorage
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user || !user.id) {
+        alert('Please login to apply for jobs.');
+        return;
+      }
+      // Use applicationService to send application via axios to backend
+      await applicationService.applyForJob(job.id, {
+        seekerId: user.id,
+        status: 'APPLIED'
+      });
+      if (onApply) onApply(job); // Notify parent for UI feedback
+    } catch (error) {
+      alert('Failed to apply for job.');
+      console.error(error);
+    }
+  };
 
   return (
     <div className="job-card">
@@ -44,16 +72,16 @@ const JobCard = ({ job, onApply, onViewDetails, expanded }) => {
           <h5>Requirements:</h5>
           <ul>
             {expanded
-              ? job.requirements.map((req, index) => (
+              ? requirementsArray.map((req, index) => (
                   <li key={index}>{req}</li>
                 ))
               : (
                 <>
-                  {job.requirements.slice(0, 3).map((req, index) => (
+                  {requirementsArray.slice(0, 3).map((req, index) => (
                     <li key={index}>{req}</li>
                   ))}
-                  {job.requirements.length > 3 && (
-                    <li>+{job.requirements.length - 3} more...</li>
+                  {requirementsArray.length > 3 && (
+                    <li>+{requirementsArray.length - 3} more...</li>
                   )}
                 </>
               )
@@ -75,7 +103,7 @@ const JobCard = ({ job, onApply, onViewDetails, expanded }) => {
         </button>
         <button 
           className="btn btn-primary"
-          onClick={() => onApply(job)}
+          onClick={handleApply}
         >
           Apply Now
         </button>

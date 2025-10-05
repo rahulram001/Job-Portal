@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { jobService, applicationService } from '../../services';
+import { applicationService } from '../../services/applicationService';
+import jobService from '../../services/jobService';
 import { useNavigate } from 'react-router-dom';
 import '../../styles/pages.css';
 
@@ -25,17 +26,26 @@ const EmployerDashboard = () => {
 
   const loadDashboardData = async () => {
     try {
+      // Get logged-in user for employerId
+      const user = JSON.parse(localStorage.getItem('user'));
+      const employerId = user?.id;
+
       // Load dashboard statistics
       const dashboardStats = await jobService.getDashboardStats();
       setStats(dashboardStats);
 
-      const jobs = await jobService.getEmployerJobs();
+      // Get jobs and applications for this employer using employerId
+      const jobs = await jobService.getEmployerJobs(employerId);
       setRecentJobs(jobs.slice(0, 5));
 
-      const applications = await applicationService.getEmployerApplications();
-      setRecentApplications(applications.slice(0, 5));
-
+      // Fetch all applications and show the most recent 5 (sorted by id descending as a proxy for recency)
+      let applications = await applicationService.getEmployerApplications(employerId);
+      applications = applications
+        .sort((a, b) => (b.id || 0) - (a.id || 0))
+        .slice(0, 5);
+      setRecentApplications(applications);
     } catch (error) {
+    
       console.error('Error loading dashboard data:', error);
     } finally {
       setLoading(false);
@@ -43,6 +53,7 @@ const EmployerDashboard = () => {
   };
 
   const getStatusColor = (status) => {
+    if (!status) return 'status-default';
     switch (status.toLowerCase()) {
       case 'active':
         return 'status-active';
@@ -50,6 +61,14 @@ const EmployerDashboard = () => {
         return 'status-paused';
       case 'closed':
         return 'status-closed';
+      case 'applied':
+        return 'status-applied';
+      case 'accepted':
+        return 'status-accepted';
+      case 'rejected':
+        return 'status-rejected';
+      case 'pending':
+        return 'status-pending';
       default:
         return 'status-default';
     }
@@ -185,7 +204,11 @@ const EmployerDashboard = () => {
                 <thead>
                   <tr>
                     <th>Job Title</th>
-                    <th>Applications</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Type</th>
+                    <th>Salary</th>
+                    <th>Skills</th>
                     <th>Status</th>
                     <th>Posted Date</th>
                     <th>Actions</th>
@@ -221,9 +244,11 @@ const EmployerDashboard = () => {
                           )}
                         </div>
                       </td>
-                      <td>
-                        <span className="application-count">{job.applicationCount}</span>
-                      </td>
+                      <td>{job.company}</td>
+                      <td>{job.location}</td>
+                      <td>{job.type}</td>
+                      <td>{job.salary || job.salaryRange}</td>
+                      <td>{job.skills}</td>
                       <td>
                         <span className={`status-badge ${getStatusColor(job.status)}`}>
                           {job.status}
@@ -285,10 +310,21 @@ const EmployerDashboard = () => {
                     <div className="candidate-info">
                       <h4>{application.candidateName}</h4>
                       <p>{application.candidateEmail}</p>
+                      <p>{application.candidatePhone}</p>
+                      <p>Experience: {application.experience}</p>
+                      <p>Skills: {application.skills}</p>
+                      {application.resume && (
+                        <p>
+                          Resume: <a href={application.resume} target="_blank" rel="noopener noreferrer">View</a>
+                        </p>
+                      )}
                     </div>
                     <div className="job-info">
                       <h5>{application.jobTitle}</h5>
                       <p>{application.company}</p>
+                      <p>Location: {application.location}</p>
+                      <p>Type: {application.jobType}</p>
+                      <p>Salary: {application.salary}</p>
                     </div>
                   </div>
                   <div className="application-meta">

@@ -29,7 +29,18 @@ const JobSearch = () => {
 
   const loadJobs = async () => {
     try {
-      const allJobs = await jobService.getAllJobs();
+      let allJobs = await jobService.getAllJobs();
+      // Ensure requirements is always an array for JobCard and never null
+      allJobs = allJobs.map(job => ({
+        ...job,
+        requirements: Array.isArray(job.requirements)
+          ? job.requirements
+          : (typeof job.requirements === 'string'
+              ? job.requirements.split('\n').map(r => r.trim()).filter(r => r)
+              : []),
+        // Defensive: ensure description is never null
+        description: job.description || ""
+      }));
       setJobs(allJobs);
     } catch (error) {
       console.error('Error loading jobs:', error);

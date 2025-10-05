@@ -150,6 +150,7 @@ const ManageJobs = () => {
   };
 
   const getStatusColor = (status) => {
+    if (!status) return "status-default";
     switch (status.toLowerCase()) {
       case "active":
         return "status-active";
